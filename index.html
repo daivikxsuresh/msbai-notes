@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSBAi Notes · NYU Stern · Daivik Suresh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --nyu:        #57068C;
+  --nyu-deep:   #3B0460;
+  --nyu-soft:   rgba(87,6,140,.055);
+  --nyu-line:   rgba(87,6,140,.15);
+  --bg:      #ffffff;
+  --surface: #FBF9FD;
+  --ink:     #1A1423;
+  --body:    #443C51;
+  --muted:   #756C82;
+  --faint:   #A79FB2;
+  --line:    rgba(26,20,35,.10);
+  --green:   #157F4A;
+  --green-s: rgba(21,127,74,.09);
+}
+
+body { background: var(--bg); color: var(--body); font-family: 'Lora', Georgia, serif; font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+
+/* gate */
+#gate { position: fixed; inset: 0; background: var(--nyu-deep); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.gate-box { text-align: center; padding: 40px; max-width: 380px; width: 100%; }
+.gate-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: rgba(255,255,255,.5); margin-bottom: 14px; }
+.gate-title { font-family: 'DM Serif Display', serif; font-size: 34px; color: #fff; margin-bottom: 26px; }
+.gate-input { width: 100%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.22); border-radius: 8px; padding: 13px 16px; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 14px; text-align: center; outline: none; transition: border-color .2s, background .2s; }
+.gate-input::placeholder { color: rgba(255,255,255,.35); }
+.gate-input:focus { border-color: #fff; background: rgba(255,255,255,.13); }
+.gate-btn { width: 100%; margin-top: 12px; background: #fff; color: var(--nyu-deep); border: 0; border-radius: 8px; padding: 13px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; cursor: pointer; }
+.gate-btn:hover { opacity: .87; }
+.gate-err { color: #FFB4B4; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; margin-top: 13px; min-height: 16px; }
+
+#main { display: none; }
+.wrap { max-width: 940px; margin: 0 auto; padding: 0 32px; }
+
+/* masthead */
+header.mast { background: var(--nyu); color: #fff; padding: 52px 0 44px; border-bottom: 5px solid var(--nyu-deep); }
+.mast-top { display: flex; align-items: center; gap: 13px; margin-bottom: 28px; }
+.torch { width: 30px; height: 30px; flex-shrink: 0; }
+.mast-brand { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; }
+.mast-brand span { color: rgba(255,255,255,.6); font-weight: 400; }
+h1.mast-title { font-family: 'DM Serif Display', serif; font-size: 58px; line-height: 1.03; letter-spacing: -.022em; color: #fff; margin-bottom: 13px; }
+h1.mast-title i { font-style: italic; color: rgba(255,255,255,.76); }
+.mast-sub { font-size: 17px; color: rgba(255,255,255,.82); max-width: 600px; }
+.stats { display: flex; flex-wrap: wrap; gap: 34px; margin-top: 30px; }
+.stat-n { font-family: 'DM Serif Display', serif; font-size: 30px; color: #fff; line-height: 1; }
+.stat-l { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.62); margin-top: 6px; }
+
+.owner { background: var(--nyu-deep); color: rgba(255,255,255,.86); padding: 13px 0; }
+.owner-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .13em; text-transform: uppercase; }
+.owner-in b { color: #fff; }
+
+section { padding: 50px 0 60px; }
+.sec-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--nyu); margin-bottom: 9px; }
+.sec-title { font-family: 'DM Serif Display', serif; font-size: 31px; color: var(--ink); letter-spacing: -.015em; margin-bottom: 7px; }
+.sec-note { color: var(--muted); font-size: 15px; margin-bottom: 34px; }
+
+/* timeline */
+.tl { position: relative; padding-left: 40px; }
+.tl::before { content: ''; position: absolute; left: 11px; top: 12px; bottom: 12px; width: 2px; background: linear-gradient(var(--nyu) 0%, var(--nyu) 55%, var(--nyu-line) 55%, var(--nyu-line) 100%); }
+
+.mod { position: relative; margin-bottom: 14px; }
+.node { position: absolute; left: -40px; top: 24px; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid var(--nyu-line); display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: var(--faint); z-index: 2; }
+.mod.done .node { background: var(--nyu); border-color: var(--nyu); color: #fff; }
+.mod.now  .node { background: #fff; border-color: var(--nyu); border-width: 3px; color: var(--nyu); box-shadow: 0 0 0 5px var(--nyu-soft); }
+
+.mhd { width: 100%; text-align: left; cursor: pointer; font-family: 'Lora', serif; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; display: flex; align-items: center; gap: 18px; transition: border-color .2s, box-shadow .2s, background .2s; }
+.mhd:hover { border-color: var(--nyu-line); box-shadow: 0 8px 24px rgba(87,6,140,.08); }
+.mod.open .mhd { border-color: var(--nyu); background: var(--nyu-soft); border-radius: 12px 12px 0 0; }
+.mod.now .mhd { border-left: 3px solid var(--nyu); }
+
+.mhd-b { flex: 1; min-width: 0; }
+.mhd-top { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 5px; }
+.mbadge { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--nyu); background: var(--nyu-soft); border: 1px solid var(--nyu-line); border-radius: 4px; padding: 2px 8px; }
+.mstate { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .13em; text-transform: uppercase; border-radius: 4px; padding: 2px 8px; }
+.mstate.done { color: var(--green); background: var(--green-s); border: 1px solid rgba(21,127,74,.24); }
+.mstate.now { color: #fff; background: var(--nyu); border: 1px solid var(--nyu); font-weight: 700; }
+.mstate.soon { color: var(--faint); background: rgba(26,20,35,.04); border: 1px solid var(--line); }
+.mname { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--ink); line-height: 1.22; }
+.mmeta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .06em; color: var(--muted); margin-top: 5px; }
+.chev { color: var(--faint); font-size: 11px; transition: transform .25s; flex-shrink: 0; }
+.mod.open .chev { transform: rotate(180deg); color: var(--nyu); }
+
+.mbody { display: none; border: 1px solid var(--nyu); border-top: 0; border-radius: 0 0 12px 12px; background: var(--surface); padding: 6px 22px 18px; }
+.mod.open .mbody { display: block; animation: rise .28s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+
+.cls { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.cls:last-child { border-bottom: 0; }
+.cls-b { flex: 1; min-width: 0; }
+.cls-n { color: var(--ink); font-size: 15.5px; }
+.cls-s { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .05em; color: var(--muted); margin-top: 2px; }
+.cls-a { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; border-radius: 6px; padding: 8px 15px; white-space: nowrap; transition: background .2s, transform .2s; }
+a.cls-a { background: var(--nyu); color: #fff; }
+a.cls-a:hover { background: var(--nyu-deep); transform: translateY(-1px); }
+span.cls-a { background: rgba(26,20,35,.05); color: var(--faint); }
+
+footer { padding: 30px 0 46px; color: var(--faint); font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-top: 1px solid var(--line); }
+footer a { color: var(--nyu); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+@media (max-width: 780px) {
+  .wrap { padding: 0 18px; }
+  h1.mast-title { font-size: 38px; }
+  .stats { gap: 24px; }
+  .tl { padding-left: 30px; }
+  .tl::before { left: 7px; }
+  .node { left: -30px; width: 18px; height: 18px; font-size: 8px; }
+  .cls { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-box">
+    <div class="gate-label">NYU Stern · MSBAi</div>
+    <div class="gate-title">Class Notes</div>
+    <input type="password" id="gate-input" class="gate-input" placeholder="password" autocomplete="off">
+    <button class="gate-btn" onclick="tryUnlock()">Enter</button>
+    <div class="gate-err" id="gate-err"></div>
+  </div>
+</div>
+
+<div id="main">
+
+<header class="mast">
+  <div class="wrap">
+    <div class="mast-top">
+      <svg class="torch" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2c-1.7 2.2-2.6 3.9-2.6 5.4 0 1.6 1.1 2.3 1.1 3.6 0 .5-.2 1-.5 1.4 1.3-.3 2.2-1.4 2.2-2.8 0-.6-.1-1-.1-1.4 1.4 1.1 2.2 2.5 2.2 4 0 1.4-.7 2.6-1.8 3.4h1.9a1 1 0 0 1 1 1v.6a1 1 0 0 1-1 1H9.6a1 1 0 0 1-1-1v-.6a1 1 0 0 1 1-1h1.6C9.4 14.7 8.2 13 8.2 11c0-.9.2-1.7.6-2.5C7.6 9.7 7 11.2 7 12.8c0 .4 0 .8.1 1.1C6.4 12.8 6 11.5 6 10.1 6 6.9 8.4 4.2 12 2Z" fill="#fff"/>
+        <path d="M10 19.2h4l-.5 2.5a.9.9 0 0 1-.9.7h-1.2a.9.9 0 0 1-.9-.7L10 19.2Z" fill="#fff" opacity=".72"/>
+      </svg>
+      <div class="mast-brand">NYU STERN <span>· MSBAi</span></div>
+    </div>
+    <h1 class="mast-title">Class <i>Notes</i></h1>
+    <p class="mast-sub">Every course across the MS in Business Analytics &amp; AI — six modules, April 2026 to May 2027. Pick a module, then a class.</p>
+    <div class="stats">
+      <div><div class="stat-n" id="s-cred">—</div><div class="stat-l">Credits banked</div></div>
+      <div><div class="stat-n" id="s-mod">—</div><div class="stat-l">Modules done</div></div>
+      <div><div class="stat-n" id="s-notes">—</div><div class="stat-l">Note sets live</div></div>
+      <div><div class="stat-n" id="s-days">—</div><div class="stat-l">Days to graduation</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="owner">
+  <div class="wrap owner-in">
+    <div><b>Daivik Suresh</b> · MS in Business Analytics &amp; AI</div>
+    <div>Class of 2027</div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="sec-label">The programme</div>
+    <h2 class="sec-title">Six modules, 34 credits</h2>
+    <p class="sec-note">Click a module to see its classes. Anything with notes written opens straight into them.</p>
+    <div class="tl" id="tl"></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <div>NYU Stern · MSBAi · Daivik Suresh</div>
+    <div><a href="https://daivikxsuresh.github.io/msbai-tracker/">Deadline tracker →</a></div>
+  </footer>
+</div>
+
+</div>
+
+<script>
+const KEY = 'notes-unlocked', PWD = 'huncho';
+if (sessionStorage.getItem(KEY) === 'true') unlock();
+document.getElementById('gate-input').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+function tryUnlock() {
+  if (document.getElementById('gate-input').value.trim().toLowerCase() === PWD) { sessionStorage.setItem(KEY,'true'); unlock(); }
+  else { document.getElementById('gate-err').textContent = 'wrong password'; document.getElementById('gate-input').value = ''; }
+}
+function unlock() { document.getElementById('gate').style.display='none'; document.getElementById('main').style.display='block'; }
+
+const M1 = 'https://daivikxsuresh.github.io/module1-stern-notes/';
+const M2 = 'https://daivikxsuresh.github.io/module2-stern-notes/';
+const M3 = 'https://daivikxsuresh.github.io/module3-stern-notes/';
+
+const MODULES = [
+  { n:1, state:'done', theme:'Intro Courses', term:'Summer 2026', loc:'NYC', dates:'Apr 6 – May 29, 2026', cr:5, days:5,
+    classes:[
+      { name:'Intro to Analytics and AI', prof:'', url:M1+'iaai/', note:'In-person notes' },
+      { name:'Digital Marketing Analytics', prof:'', url:M1+'dma/', note:'Notes' },
+      { name:'Foundations of Statistics Using R', prof:'', url:M1+'stats/', note:'Notes' },
+      { name:'Python Bootcamp', prof:'', url:'', note:'Pre-module sessions · no notes page' }
+    ]},
+  { n:2, state:'done', theme:'Data & Decision Foundations', term:'Summer 2026', loc:'NYC', dates:'May 26 – Jul 12, 2026', cr:5, days:5,
+    classes:[
+      { name:'Databases for Business Analytics', prof:'', url:M2+'databases/', note:'6 sections' },
+      { name:'Big Data', prof:'', url:M2+'bigdata/', note:'5 sections' },
+      { name:'Dealing with Data Using Python', prof:'', url:M2+'python/', note:'7 sections' },
+      { name:'Decision Models', prof:'', url:M2+'decisions/', note:'15 sections' }
+    ]},
+  { n:3, state:'now', theme:'Machine Learning & AI', term:'Summer 2026', loc:'NYC', dates:'Jul 13 – Sep 27, 2026', cr:6, days:6,
+    classes:[
+      { name:'Machine Learning', prof:'Prof. Ravi Bapna · 3 cr', url:M3+'ml/', note:'Day 1 + Day 2 written · 33 sections' },
+      { name:'Data Driven Decision Making', prof:'Prof. Rob Seamans · 2 cr', url:'', note:'Aug 20–21 · notes not written yet' },
+      { name:'Foundations of AI Agents', prof:'Prof. Ilan Lobel · 1 cr', url:'', note:'Aug 22 · notes not written yet' }
+    ]},
+  { n:4, state:'soon', theme:'Analytics & Risk', term:'Fall 2026', loc:'NYC', dates:'Sep 28 – Dec 20, 2026', cr:6, days:6,
+    classes:[
+      { name:'Operations Analytics', prof:'', url:'', note:'' },
+      { name:'Decision Under Risk', prof:'', url:'', note:'' },
+      { name:'Data Visualization', prof:'', url:'', note:'' },
+      { name:'Network Analytics', prof:'', url:'', note:'' }
+    ]},
+  { n:5, state:'soon', theme:'AI & Strategy', term:'Spring 2027', loc:'Abu Dhabi', dates:'Feb 1 – Apr 18, 2027', cr:6, days:6,
+    classes:[
+      { name:'AI and Recommender Systems', prof:'2 cr', url:'', note:'' },
+      { name:'Modern Artificial Intelligence', prof:'2 cr', url:'', note:'' },
+      { name:'Revenue Management & Pricing', prof:'2 cr', url:'', note:'' }
+    ]},
+  { n:6, state:'soon', theme:'Capstone', term:'Summer 2027', loc:'NYC', dates:'Apr 19 – May 11, 2027', cr:6, days:2,
+    classes:[
+      { name:'Capstone Project', prof:'6 cr', url:'', note:'Final presentation + report' }
+    ]}
+];
+
+const LABEL = { done:'Complete', now:'In progress', soon:'Upcoming' };
+
+document.getElementById('tl').innerHTML = MODULES.map(m => {
+  const classes = m.classes.map(c => {
+    const act = c.url ? `<a class="cls-a" href="${c.url}">Notes →</a>` : `<span class="cls-a">No notes</span>`;
+    const sub = [c.prof, c.note].filter(Boolean).join(' · ');
+    return `<div class="cls"><div class="cls-b"><div class="cls-n">${c.name}</div>${sub?`<div class="cls-s">${sub}</div>`:''}</div>${act}</div>`;
+  }).join('');
+  return `<div class="mod ${m.state}" data-n="${m.n}">
+    <div class="node">${m.state==='done'?'✓':m.n}</div>
+    <button class="mhd">
+      <div class="mhd-b">
+        <div class="mhd-top">
+          <span class="mbadge">Module ${m.n}</span>
+          <span class="mstate ${m.state}">${LABEL[m.state]}</span>
+        </div>
+        <div class="mname">${m.theme}</div>
+        <div class="mmeta">${m.term} · ${m.loc} · ${m.dates} · ${m.cr} credits · ${m.days} in-class days</div>
+      </div>
+      <span class="chev">▼</span>
+    </button>
+    <div class="mbody">${classes}</div>
+  </div>`;
+}).join('');
+
+document.querySelectorAll('.mhd').forEach(b => b.addEventListener('click', () => b.closest('.mod').classList.toggle('open')));
+document.querySelector('.mod.now').classList.add('open');
+
+const done = MODULES.filter(m => m.state==='done');
+document.getElementById('s-cred').textContent = done.reduce((a,m)=>a+m.cr,0) + ' / 34';
+document.getElementById('s-mod').textContent  = done.length + ' / 6';
+document.getElementById('s-notes').textContent = MODULES.reduce((a,m)=>a+m.classes.filter(c=>c.url).length,0);
+const grad = new Date('2027-05-11T00:00:00');
+document.getElementById('s-days').textContent = Math.max(0, Math.ceil((grad - new Date())/864e5));
+</script>
+</body>
+</html>
